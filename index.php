@@ -1,75 +1,55 @@
 <?php
 require_once 'Database.php';
-$cafe = new CafeDB();
-$daftarMenu = $cafe->ambilSemuaMenu();
+$db = new CafeDB();
+$data = $db->tampilkan();
 ?>
 
 <!DOCTYPE html>
-<html lang="id">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <title>Daftar Menu Cafe</title>
+    <title>Sistem Cafe</title>
     <style>
-        body {
-            font-family: 'Arial', sans-serif;
-            background-color: #fdf5e6; /* Warna cream */
-            display: flex;
-            justify-content: center;
-            padding-top: 50px;
-        }
-        .cafe-card {
-            width: 80%;
-            max-width: 900px;
-            background: #fff;
-            padding: 30px;
-            border-radius: 15px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
-            border-top: 10px solid #6f4e37; /* Warna cokelat kopi */
-        }
-        h1 { text-align: center; color: #6f4e37; margin-bottom: 30px; }
-        table { width: 100%; border-collapse: collapse; }
-        th { background-color: #6f4e37; color: white; padding: 15px; }
-        td { padding: 12px; border-bottom: 1px solid #ddd; text-align: center; }
-        tr:hover { background-color: #fff8f0; }
-        .badge {
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 0.8em;
-            color: white;
-            background: #d2a679;
-        }
+        body { font-family: sans-serif; background: #fdf5e6; padding: 20px; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; border: 1px solid #ddd; text-align: center; }
+        th { background: #6f4e37; color: white; }
+        .btn { padding: 8px 15px; text-decoration: none; border-radius: 5px; color: white; font-size: 13px; border: none; cursor: pointer; }
+        .btn-tambah { background: #4CAF50; margin-bottom: 10px; display: inline-block; }
+        .btn-ubah { background: #2196F3; }
+        .btn-hapus { background: #f44336; }
     </style>
 </head>
 <body>
-
-<div class="cafe-card">
-    <h1>☕ Coffee Shop Menu</h1>
+<div class="container">
+    <h2>☕ Daftar Inventaris Cafe</h2>
+    <a href="tambah.php" class="btn btn-tambah">+ Tambah Menu</a>
     <table>
-        <thead>
-            <tr>
-                <th>No</th>
-                <th>Nama Produk</th>
-                <th>Kategori</th>
-                <th>Harga</th>
-                <th>Stok</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php 
-            $no = 1;
-            foreach ($daftarMenu as $item): 
-            ?>
-            <tr>
-                <td><?= $no++; ?></td>
-                <td><strong><?= $item['nama_produk']; ?></strong></td>
-                <td><span class="badge"><?= $item['kategori']; ?></span></td>
-                <td>Rp <?= number_format($item['harga'], 0, ',', '.'); ?></td>
-                <td><?= $item['stok']; ?> pcs</td>
-            </tr>
-            <?php endforeach; ?>
-        </tbody>
+        <tr>
+            <th>No</th><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th>
+        </tr>
+        <?php $i = 1; while($row = $data->fetch_assoc()): ?>
+        <tr>
+            <td><?= $i++; ?></td>
+            <td><?= $row['nama_produk']; ?></td>
+            <td><?= $row['kategori']; ?></td>
+            <td>Rp <?= number_format($row['harga']); ?></td>
+            <td><?= $row['stok']; ?></td>
+            <td>
+                <a href="ubah.php?id=<?= $row['id']; ?>" class="btn btn-ubah">Ubah</a>
+                <button onclick="konfirmasiHapus(<?= $row['id']; ?>)" class="btn btn-hapus">Hapus</button>
+            </td>
+        </tr>
+        <?php endwhile; ?>
     </table>
 </div>
 
+<script>
+function konfirmasiHapus(id) {
+    if (confirm("Apakah Anda yakin ingin menghapus data ini?")) {
+        window.location.href = "proses.php?aksi=hapus&id=" + id;
+    }
+}
+</script>
 </body>
 </html>
